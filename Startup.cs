@@ -1,6 +1,7 @@
-﻿using Abode.Models;
+using Abode.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -46,6 +47,35 @@ namespace YourNamespace
 
             app.UseEndpoints(endpoints =>
             {
+                const string appleAppSiteAssociationJson = @"{
+  ""applinks"": {
+    ""apps"": [],
+    ""details"": [
+      {
+        ""appID"": ""FYYG7MA99V.com.abodingo.app"",
+        ""paths"": [
+          ""/open/*"",
+          ""/reset-password/*""
+        ]
+      }
+    ]
+  }
+}";
+
+                // Apple Universal Links (AASA) file hosting
+                endpoints.MapGet("/apple-app-site-association", async context =>
+                {
+                    context.Response.ContentType = "application/json";
+                    await context.Response.WriteAsync(appleAppSiteAssociationJson);
+                });
+
+                // Common alternate location supported by Apple
+                endpoints.MapGet("/.well-known/apple-app-site-association", async context =>
+                {
+                    context.Response.ContentType = "application/json";
+                    await context.Response.WriteAsync(appleAppSiteAssociationJson);
+                });
+
                 endpoints.MapControllers(); // This maps the controller routes
             });
         }
